@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+}
+
+.app {
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+}
+
+/* Header */
+.header {
+  background: #4f46e5;
+  color: white;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.stats-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.stats-btn:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* Main Content */
+.main {
+  padding: 1.5rem;
+  min-height: calc(100vh - 80px);
+}
+
+/* Views */
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* Cards Container */
+.cards-container {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+/* Card */
+.card {
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.card-header {
+  display: flex;
+  justify-content: between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #4f46e5;
+  flex: 1;
+}
+
+.delete-btn {
+  background: #ef4444;
+  border: none;
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.delete-btn:hover {
+  background: #dc2626;
+}
+
+.card-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  text-align: center;
+}
+
+.card-item .label {
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+.add-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 60px;
+  height: 60px;
+  background: #4f46e5;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  transition: transform 0.2s;
+}
+
+.card-item .value {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card-item .value.amount {
+  color: #059669;
+}
+
+
+
+.form-container {
+  max-width: 500px;
+  margin: 0 auto;
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-container h2 {
+  margin-bottom: 1.5rem;
+  color: #4f46e5;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.form-actions button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s;
+}
+
+.form-actions button[type="button"] {
+  background: #6b7280;
+  color: white;
+}
+
+.form-actions button[type="button"]:hover {
+  background: #4b5563;
+}
+
+.form-actions button[type="submit"] {
+  background: #4f46e5;
+  color: white;
+}
+
+.form-actions button[type="submit"]:hover {
+  background: #4338ca;
+}
+
+.stats-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.stats-container h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #4f46e5;
+}
+
+.stats-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.stats-card h3 {
+  color: #6b7280;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #059669;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.month-stat {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-info {
+  flex: 1;
+}
+
+.month-name {
+  font-weight: 600;
+  color: #374151;
+}
+
+.month-count {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.month-amount {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #059669;
+}
+
+.back-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background: #6b7280;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.back-btn:hover {
+  background: #4b5563;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: #6b7280;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+    /* Responsiveness */
+    @media (max-width: 768px) {
+      .main {
+        padding: 1rem;
+      }
+
+      .cards-container {
+        grid-template-columns: 1fr;
+      }
+
+      .add-btn {
+        bottom: 1rem;
+        right: 1rem;
+        width: 50px;
+        height: 50px;
+      }
+
+      .form-container {
+        margin: 0;
+        padding: 1.5rem;
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        padding: 1rem;
+      }
+
+      .header h1 {
+        font-size: 1.3rem;
+      }
+
+      .card-content {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+
+      .month-stat {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>Expense Tracker</h1>
+        <button class="stats-btn" onclick="showStats()">Stats</button>
+      </header>
+
+      <main class="main">
+
+        <div id="cardsView" class="view active">
+          <div class="cards-container" id="cardsContainer">
+            <!-- Cards will be inserted here -->
+          </div>
+
+          <button class="add-btn" onclick="showForm()">+</button>
+        </div>
+
+        <!-- Form -->
+        <div id="formView" class="view">
+          <div class="form-container">
+            <h2>Add Expense</h2>
+            <form id="expenseForm" onsubmit="addExpense(event)">
+              <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" required>
+              </div>
+
+              <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" required>
+              </div>
+
+              <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" step="0.01" required>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" onclick="showCards()">Cancel</button>
+                <button type="submit">Add Expense</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div id="statsView" class="view">
+          <div class="stats-container">
+            <h2>Monthly Statistics</h2>
+
+            <div class="stats-card">
+              <h3>Current Month</h3>
+              <div class="stat-value" id="currentMonthTotal">$0.00</div>
+              <div class="stat-label" id="currentMonthLabel">Loading...</div>
+            </div>
+
+            <div class="stats-list" id="monthlyStats">
+
+            </div>
+
+            <button class="back-btn" onclick="showCards()">← Back to Expenses</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Data storage
+      let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+      // View management
+      function showView(viewId) {
+        document.querySelectorAll('.view').forEach(view => {
+          view.classList.remove('active');
+        });
+
+        // Show target view
+        document.getElementById(viewId).classList.add('active');
+      }
+
+      function showCards() {
+        showView('cardsView');
+        renderCards();
+      }
+
+      function showForm() {
+        document.getElementById('date').valueAsDate = new Date();
+        showView('formView');
+      }
+
+      function showStats() {
+        showView('statsView');
+        renderStats();
+      }
+
+      // Expense management
+      function addExpense(event) {
+        event.preventDefault();
+
+        const title = document.getElementById('title').value.trim();
+        const date = document.getElementById('date').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+
+        if (!title || !date || isNaN(amount)) {
+          alert('Please fill all fields correctly');
+          return;
+        }
+
+        const expense = {
+          id: Date.now().toString(),
+          title,
+          date,
+          amount
+        };
+
+        expenses.push(expense);
+        saveExpenses();
+        showCards();
+
+        event.target.reset();
+        document.getElementById('date').valueAsDate = new Date();
+      }
+
+      function deleteExpense(id) {
+        if (confirm('Are you sure you want to delete this expense?')) {
+          expenses = expenses.filter(expense => expense.id !== id);
+          saveExpenses();
+          renderCards();
+        }
+      }
+
+      function saveExpenses() {
+        localStorage.setItem('expenses', JSON.stringify(expenses));
+      }
+
+      function renderCards() {
+        const container = document.getElementById('cardsContainer');
+
+        if (expenses.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+                <p>No expenses yet. Add your first expense!</p>
+            </div>
+        `;
+          return;
+        }
+
+        container.innerHTML = expenses.map(expense => `
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">${escapeHtml(expense.title)}</div>
+                <button class="delete-btn" onclick="deleteExpense('${expense.id}')">×</button>
+            </div>
+            <div class="card-content">
+                <div class="card-item">
+                    <div class="label">Date</div>
+                    <div class="value">${formatDate(expense.date)}</div>
+                </div>
+                <div class="card-item">
+                    <div class="label">Amount</div>
+                    <div class="value amount">$${expense.amount.toFixed(2)}</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+      }
+
+      function renderStats() {
+        const monthlyData = calculateMonthlyStats();
+        const currentMonth = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+        const currentMonthData = monthlyData.find(month => month.name === currentMonth);
+
+        // Update current month display
+        document.getElementById('currentMonthTotal').textContent = 
+          currentMonthData ? `$${currentMonthData.total.toFixed(2)}` : '$0.00';
+        document.getElementById('currentMonthLabel').textContent = currentMonth;
+
+        // Render monthly list
+        const statsList = document.getElementById('monthlyStats');
+        statsList.innerHTML = monthlyData.map(month => `
+        <div class="month-stat">
+            <div class="month-info">
+                <div class="month-name">${month.name}</div>
+                <div class="month-count">${month.count} expense${month.count !== 1 ? 's' : ''}</div>
+            </div>
+            <div class="month-amount">$${month.total.toFixed(2)}</div>
+        </div>
+    `).join('');
+      }
+
+      function calculateMonthlyStats() {
+        const monthlyTotals = {};
+
+        expenses.forEach(expense => {
+          const date = new Date(expense.date);
+          const monthKey = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+
+          if (!monthlyTotals[monthKey]) {
+            monthlyTotals[monthKey] = { total: 0, count: 0 };
+          }
+
+          monthlyTotals[monthKey].total += expense.amount;
+          monthlyTotals[monthKey].count += 1;
+        });
+
+        // Convert to array and sort by date (newest first)
+        return Object.entries(monthlyTotals)
+          .map(([name, data]) => ({
+            name,
+            total: data.total,
+            count: data.count
+          }))
+          .sort((a, b) => {
+            const dateA = new Date(a.name);
+            const dateB = new Date(b.name);
+            return dateB - dateA;
+          });
+      }
+
+      // Utility functions
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'short', 
+          day: 'numeric' 
+        });
+      }
+      
+      //make sure characters in `` strings isn't treated as html
+      function escapeHtml(unsafe) {
+        return unsafe
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+      }
+
+      // Initialize app
+      document.addEventListener('DOMContentLoaded', function() {
+        renderCards();
+
+        // Set today's date as default in form
+        document.getElementById('date').valueAsDate = new Date();
+      });
+    </script>
+  </body>
+</html>
